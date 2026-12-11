@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiniela navideña</title>
+<meta name="claude:search" content="Quiniela navideña para adivinar quién le regala a quién en un intercambio de regalos entre siete compañeros. Cada persona elige su nombre, asigna a cada participante a quién cree que le tocó y exporta su pronóstico como imagen con su avatar. Estilo navideño con nieve, luces, rojo, verde y dorado; tipo amigo secreto o santa secreto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b3323;--bg2:#072519;--red:#c8202f;--red2:#9e1522;--gold:#f4c542;--cream:#fff7e8;--ink:#fdf6ea;--ink2:#cfe3d6;--card:#11402d;--line:#1d5a40}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.xmas{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+.lights{height:34px;background:var(--bg2);position:relative;overflow:hidden;display:flex;justify-content:space-around;align-items:flex-start;border-bottom:2px solid #0d1f16}
+.lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:12px;border-bottom:2px solid #2b3a2f;border-radius:0 0 50% 50%/0 0 100% 100%}
+.lights i{width:12px;height:18px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:14px;animation:tw 1.6s infinite alternate;position:relative}
+.lights i:nth-child(4n+1){background:#ff4b5c;color:#ff4b5c}
+.lights i:nth-child(4n+2){background:var(--gold);color:var(--gold);animation-delay:.4s}
+.lights i:nth-child(4n+3){background:#4fe08a;color:#4fe08a;animation-delay:.8s}
+.lights i:nth-child(4n){background:#5fb8ff;color:#5fb8ff;animation-delay:1.2s}
+@keyframes tw{from{opacity:.45;box-shadow:none}to{opacity:1;box-shadow:0 0 14px 3px currentColor}}
+.hero{background:radial-gradient(ellipse at 30% 20%,#155a3c,var(--bg) 60%,var(--bg2));padding:clamp(24px,5vw,56px) 16px}
+.wrap{max-width:1180px;margin:0 auto}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(46px,7vw,84px);color:var(--cream);text-shadow:0 4px 0 var(--red2),0 8px 24px #0008}
+.hero h1 span{color:var(--gold);display:block}
+.hero p{font-size:clamp(16px,1.6vw,19px);color:var(--ink2);max-width:52ch;margin:18px 0 0}
+.photo{position:relative;border-radius:28px;padding:10px;background:linear-gradient(135deg,var(--gold),#b8861b);box-shadow:0 24px 60px #0009;transform:rotate(2deg)}
+.photo img{display:block;width:100%;border-radius:20px;aspect-ratio:1}
+.photo::after{content:"";position:absolute;top:-18px;left:50%;width:70px;height:36px;margin-left:-35px;background:var(--red);border-radius:8px;box-shadow:inset 0 -6px 0 var(--red2)}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.steps span{background:#ffffff14;border:1px solid #ffffff26;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px}
+section{padding:clamp(28px,5vw,56px) 16px}
+section h2{font-size:clamp(34px,4.5vw,52px);color:var(--gold);text-align:center}
+section .sub{text-align:center;color:var(--ink2);margin:8px auto 26px;max-width:60ch}
+#who{background:var(--red);background:linear-gradient(180deg,var(--red),var(--red2))}
+#who h2{color:var(--cream)}
+#who .sub{color:#ffe3e3}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:16px;max-width:1080px;margin:0 auto}
+.person{background:var(--cream);color:#3a1a12;border:0;border-radius:22px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 0 #0003;transition:transform .15s}
+.person:hover{transform:translateY(-4px) rotate(-1deg)}
+.person.on{outline:4px solid var(--gold);transform:translateY(-4px)}
+.person b{font-weight:900;font-size:16px;line-height:1.2;text-align:center}
+.av{border-radius:50%;object-fit:cover;object-position:50% 12%;background:#fff;display:block;flex:none}
+.person .av{width:96px;height:96px;border:4px solid var(--red)}
+#board{display:none}
+#board.show{display:block}
+.me{display:flex;align-items:center;gap:16px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.me .av{width:72px;height:72px;border:4px solid var(--gold)}
+.me div{text-align:start}
+.me small{color:var(--ink2);font-weight:700}
+.me h2{text-align:start}
+.bar{position:sticky;top:0;z-index:20;background:#072519ee;backdrop-filter:blur(6px);border-block:1px solid var(--line);padding:10px 16px;margin:0 -16px 22px}
+.bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-weight:800}
+.track{flex:1;height:12px;background:#ffffff1c;border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--red) 0 10px,var(--cream) 10px 20px);transition:width .3s}
+.btn{border:0;border-radius:14px;min-height:44px;padding:0 18px;font-weight:900;background:#ffffff1c;color:var(--ink)}
+.btn:hover{background:#ffffff2c}
+.btn.gold{background:var(--gold);color:#3a2300;box-shadow:0 4px 0 #a27a12}
+.btn.gold:disabled{opacity:.45;cursor:not-allowed}
+.rows{display:grid;gap:14px;max-width:1080px;margin:0 auto}
+.row{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:14px;align-items:center}
+.row.done{border-color:#f4c54280;background:#14482f}
+.giver{display:flex;align-items:center;gap:12px}
+.giver .av{width:64px;height:64px;border:3px solid var(--cream)}
+.giver b{display:block;font-size:17px;line-height:1.2}
+.giver small{color:var(--ink2);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid transparent;background:#ffffff10;color:var(--ink);border-radius:16px;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:8px;min-height:44px;font-weight:800;font-size:14px}
+.opt .av{width:36px;height:36px}
+.opt:hover{background:#ffffff22}
+.opt.sel{background:var(--cream);color:#3a1a12;border-color:var(--gold)}
+.opt.taken{opacity:.42}
+.opt.taken:hover{opacity:.8}
+.opt em{font-style:normal;font-size:11px;font-weight:700;display:block;line-height:1;color:var(--ink2)}
+.end{text-align:center;margin-top:30px}
+.end .btn{font-size:18px;min-height:56px;padding:0 28px}
+.hint{color:var(--ink2);font-size:14px;margin-top:10px}
+footer{text-align:center;padding:28px 16px 40px;color:var(--ink2);font-size:14px;background:var(--bg2)}
+dialog{border:0;border-radius:24px;padding:0;background:var(--bg2);color:var(--ink);max-width:min(560px,94vw);width:100%;box-shadow:0 30px 80px #000c}
+dialog::backdrop{background:#000b}
+.dlg{padding:18px;display:grid;gap:14px}
+.dlg img{width:100%;border-radius:14px;max-height:62vh;object-fit:contain;background:#000}
+.dlg h3{margin:0;font-family:"Mountains of Christmas",serif;font-size:32px;color:var(--gold)}
+.dlg p{margin:0;color:var(--ink2);font-size:14px}
+.dlg .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cream);color:#3a1a12;font-weight:800;padding:10px 18px;border-radius:99px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:760px){
+  .hero .wrap{grid-template-columns:1fr}
+  .photo{max-width:440px;margin:0 auto;transform:rotate(1.5deg)}
+  .row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.lights i{animation:none}.person,.track i{transition:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true" id="lights"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Quiniela del intercambio <span>¿Quién le regala a quién?</span></h1>
+      <p>Siete duendes, siete regalos y un solo pronóstico ganador. Adivina a quién le tocó cada quien en el intercambio, exporta tu quiniela como imagen y presúmela en el grupo antes de abrir los regalos.</p>
+      <div class="steps"><span>1. Elige quién eres</span><span>2. Arma tu pronóstico</span><span>3. Exporta tu imagen</span></div>
+    </div>
+    <div class="photo"><img src="__GRUPO__" alt="Ilustración del equipo vestido de duendes y Santa"></div>
+  </div>
+</header>
+
+<section id="who">
+  <h2>¿Quién eres?</h2>
+  <p class="sub">Tu foto y tu nombre irán hasta arriba de tu pronóstico.</p>
+  <div class="people" id="people"></div>
+</section>
+
+<section id="board">
+  <div class="wrap">
+    <div class="me" id="me"></div>
+    <p class="sub">Para cada persona, toca a quién crees que le va a dar su regalo. Nadie se regala a sí mismo y cada quien recibe un solo regalo; si eliges a alguien ya asignado, se cambia de lugar.</p>
+    <div class="bar">
+      <div class="wrap">
+        <div class="prog"><span id="count">0/7</span><div class="track"><i id="fill"></i></div></div>
+        <button class="btn" id="rand" type="button">Completar al azar</button>
+        <button class="btn" id="reset" type="button">Borrar</button>
+        <button class="btn gold" id="exp" type="button" disabled>Exportar imagen</button>
+      </div>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="end">
+      <button class="btn gold" id="exp2" type="button" disabled>Exportar mi pronóstico</button>
+      <p class="hint" id="hint">Completa las 7 asignaciones para exportar.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Quiniela navideña · Intercambio 2026 · ¡Feliz Navidad!</footer>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h3>¡Tu pronóstico está listo!</h3>
+    <img id="out" alt="Imagen de tu pronóstico">
+    <p id="dlgmsg">Si no se descargó solo, mantén presionada la imagen (o clic derecho) y elige “Guardar imagen”.</p>
+    <div class="acts">
+      <button class="btn" id="close" type="button">Cerrar</button>
+      <button class="btn gold" id="save" type="button">Descargar PNG</button>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const IMG = __IMGS__;
+const PEOPLE = [
+  {id:'diego-chavez',name:'Diego Chavez'},
+  {id:'marco',name:'Marco'},
+  {id:'diego-rivas',name:'Diego Rivas'},
+  {id:'axel',name:'Axel'},
+  {id:'xime',name:'Xime'},
+  {id:'xim',name:'Xim'},
+  {id:'yess',name:'Yess'}
+];
+const byId = Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
+const $ = s=>document.querySelector(s);
+const KEY = 'quiniela-navidena-v1';
+let me = null, picks = {};
+
+const store = {
+  load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}},
+  save(){try{const d=store.load();d.me=me;d.picks=d.picks||{};if(me)d.picks[me]=picks;localStorage.setItem(KEY,JSON.stringify(d))}catch{}}
+};
+
+const av = (id,cls='') => `<img class="av ${cls}" src="${IMG[id]}" alt="">`;
+
+$('#lights').innerHTML = '<i></i>'.repeat(40);
+
+$('#people').innerHTML = PEOPLE.map(p=>`<button class="person" type="button" data-id="${p.id}">${av(p.id)}<b>${p.name}</b></button>`).join('');
+$('#people').addEventListener('click',e=>{
+  const b=e.target.closest('.person'); if(!b) return;
+  choose(b.dataset.id, true);
+});
+
+function choose(id, scroll){
+  me = id;
+  const d = store.load();
+  picks = (d.picks && d.picks[id]) || {};
+  document.querySelectorAll('.person').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $('#me').innerHTML = `${av(id)}<div><small>Pronóstico de</small><h2>${byId[id].name}</h2></div>`;
+  $('#board').classList.add('show');
+  render(); store.save();
+  if(scroll) $('#board').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+
+function render(){
+  const owner = {}; for(const g in picks) owner[picks[g]] = g;
+  $('#rows').innerHTML = PEOPLE.map(g=>{
+    const opts = PEOPLE.filter(r=>r.id!==g.id).map(r=>{
+      const sel = picks[g.id]===r.id, t = !sel && owner[r.id];
+      return `<button type="button" class="opt ${sel?'sel':''} ${t?'taken':''}" data-g="${g.id}" data-r="${r.id}" aria-pressed="${sel}">${av(r.id)}<span>${r.name}${t?`<em>ya con ${byId[t].name}</em>`:''}</span></button>`;
+    }).join('');
+    return `<div class="row ${picks[g.id]?'done':''}"><div class="giver">${av(g.id)}<div><b>${g.name}${g.id===me?' (tú)':''}</b><small>le regala a…</small></div></div><div class="opts">${opts}</div></div>`;
+  }).join('');
+  const n = Object.keys(picks).length;
+  $('#count').textContent = `${n}/7`;
+  $('#fill').style.width = (n/7*100)+'%';
+  const ok = n===7;
+  $('#exp').disabled = $('#exp2').disabled = !ok;
+  $('#hint').textContent = ok ? '¡Listo! Ya puedes exportar tu quiniela.' : `Te faltan ${7-n} por asignar.`;
+}
+
+$('#rows').addEventListener('click',e=>{
+  const b=e.target.closest('.opt'); if(!b) return;
+  const g=b.dataset.g, r=b.dataset.r;
+  if(picks[g]===r){ delete picks[g]; }
+  else {
+    const prevG = Object.keys(picks).find(k=>picks[k]===r);
+    const old = picks[g];
+    if(prevG){ if(old && old!==prevG) picks[prevG]=old; else delete picks[prevG]; }
+    picks[g]=r;
+  }
+  render(); store.save();
+});
+
+function fillRandom(){
+  const ids = PEOPLE.map(p=>p.id);
+  for(let tries=0;tries<500;tries++){
+    const givers = ids.filter(g=>!picks[g]);
+    const taken = new Set(Object.values(picks));
+    const pool = ids.filter(r=>!taken.has(r)).sort(()=>Math.random()-.5);
+    const res = {}; let ok = true;
+    for(const g of givers){
+      const i = pool.findIndex(r=>r!==g);
+      if(i<0){ok=false;break}
+      res[g]=pool.splice(i,1)[0];
+    }
+    if(ok){Object.assign(picks,res);return true}
+  }
+  return false;
+}
+$('#rand').addEventListener('click',()=>{
+  if(!fillRandom()){ picks={}; fillRandom(); toast('Se rehízo todo para que cuadrara'); }
+  render(); store.save();
+});
+$('#reset').addEventListener('click',()=>{picks={};render();store.save()});
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400)}
+
+/* ---------- Exportar a imagen ---------- */
+const imgCache = {};
+function loadImg(src){return imgCache[src] ||= new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+
+function circleImg(c,img,cx,cy,r,ring,ringColor){
+  c.save();
+  c.beginPath();c.arc(cx,cy,r+ring,0,7);c.fillStyle=ringColor;c.fill();
+  c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle='#fff';c.fill();c.clip();
+  const side=img.width*0.9, sx=(img.width-side)/2, sy=img.height*0.02;
+  c.drawImage(img,sx,sy,side,side,cx-r,cy-r,r*2,r*2);
+  c.restore();
+}
+
+function gift(c,x,y,s,col){
+  c.save();c.translate(x,y);
+  c.fillStyle=col;rr(c,-s/2,-s*0.2,s,s*0.7,s*0.08);c.fill();
+  c.fillStyle=shade(col);rr(c,-s*0.58,-s*0.42,s*1.16,s*0.26,s*0.06);c.fill();
+  c.fillStyle='#f4c542';c.fillRect(-s*0.09,-s*0.42,s*0.18,s*0.92);
+  c.beginPath();c.ellipse(-s*0.2,-s*0.52,s*0.2,s*0.12,-0.5,0,7);c.ellipse(s*0.2,-s*0.52,s*0.2,s*0.12,0.5,0,7);
+  c.lineWidth=s*0.08;c.strokeStyle='#f4c542';c.stroke();
+  c.restore();
+}
+const shade = col => col==='#c8202f' ? '#9e1522' : '#1b7a4b';
+
+function snowflake(c,x,y,r,a){
+  c.save();c.translate(x,y);c.strokeStyle=`rgba(255,255,255,${a})`;c.lineWidth=Math.max(1.5,r/6);c.lineCap='round';
+  for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,r);c.moveTo(0,r*.55);c.lineTo(r*.25,r*.75);c.moveTo(0,r*.55);c.lineTo(-r*.25,r*.75);c.stroke()}
+  c.restore();
+}
+
+async function makeImage(){
+  await Promise.all([
+    document.fonts.load('700 80px "Mountains of Christmas"'),
+    document.fonts.load('900 40px Nunito'),document.fonts.load('700 30px Nunito')
+  ]).catch(()=>{});
+  const imgs = {}; await Promise.all(PEOPLE.map(async p=>imgs[p.id]=await loadImg(IMG[p.id])));
+  const W=1080, rowH=150, gap=18, top=600, H=top+7*(rowH+gap)+150;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const c=cv.getContext('2d');
+  const XF='"Mountains of Christmas", Georgia, serif', NF='Nunito, system-ui, sans-serif';
+
+  // fondo
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#155a3c'); g.addColorStop(.45,'#0b3323'); g.addColorStop(1,'#061d13');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  // nieve (semilla fija por usuario)
+  let seed=[...me].reduce((a,ch)=>a+ch.charCodeAt(0),7); const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*H;c.beginPath();c.arc(x,y,1.5+rnd()*3.5,0,7);c.fillStyle=`rgba(255,255,255,${.25+rnd()*.5})`;c.fill()}
+  for(let i=0;i<14;i++) snowflake(c,rnd()*W,rnd()*H,10+rnd()*18,.18+rnd()*.2);
+  // luces
+  c.strokeStyle='#22342a';c.lineWidth=4;c.beginPath();
+  for(let x=0;x<=W;x+=4){const y=26+Math.sin(x/W*Math.PI*6)*12; x?c.lineTo(x,y):c.moveTo(x,y)} c.stroke();
+  const lc=['#ff4b5c','#f4c542','#4fe08a','#5fb8ff'];
+  for(let i=0;i<24;i++){const x=22+i*(W-44)/23,y=26+Math.sin(x/W*Math.PI*6)*12+16;
+    c.save();c.shadowColor=lc[i%4];c.shadowBlur=22;c.fillStyle=lc[i%4];c.beginPath();c.ellipse(x,y,9,13,0,0,7);c.fill();c.restore();
+    c.fillStyle='#2b3a2f';c.fillRect(x-5,y-18,10,7);}
+
+  // encabezado
+  const p=byId[me];
+  c.textAlign='center';
+  c.fillStyle='#f4c542';c.font=`700 34px ${NF}`;c.fillText('QUINIELA DEL INTERCAMBIO 2026',W/2,118);
+  circleImg(c,imgs[me],W/2,290,130,12,'#f4c542');
+  c.beginPath();c.arc(W/2,290,154,0,7);c.strokeStyle='#c8202f';c.lineWidth=8;c.setLineDash([22,14]);c.stroke();c.setLineDash([]);
+  c.fillStyle='#cfe3d6';c.font=`800 32px ${NF}`;c.fillText('Pronóstico de',W/2,488);
+  c.fillStyle='#fff7e8';c.font=`700 92px ${XF}`;
+  c.save();c.shadowColor='#9e1522';c.shadowOffsetY=6;c.fillText(p.name,W/2,566);c.restore();
+
+  // filas
+  PEOPLE.forEach((gv,i)=>{
+    const y=top+i*(rowH+gap), x=60, w=W-120;
+    c.fillStyle='#fff7e8';rr(c,x,y,w,rowH,30);c.fill();
+    c.fillStyle= i%2? '#1b7a4b':'#c8202f'; rr(c,x,y,16,rowH,[30,0,0,30]);c.fill();
+    const r=picks[gv.id], cy=y+rowH/2;
+    circleImg(c,imgs[gv.id],x+92,cy,52,6,'#c8202f');
+    c.textAlign='left';c.fillStyle='#3a1a12';c.font=`900 36px ${NF}`;
+    c.fillText(gv.name,x+160,cy+4);
+    c.fillStyle='#8a6a5a';c.font=`700 22px ${NF}`;c.fillText('le regala a',x+160,cy+36);
+    // flecha + regalo
+    const ax=W/2+15;
+    c.strokeStyle='#d9c9b0';c.lineWidth=5;c.setLineDash([2,12]);c.lineCap='round';c.beginPath();c.moveTo(ax-70,cy);c.lineTo(ax+70,cy);c.stroke();c.setLineDash([]);
+    gift(c,ax,cy+4,46,i%2?'#1b7a4b':'#c8202f');
+    // receptor
+    circleImg(c,imgs[r],x+w-92,cy,52,6,'#1b7a4b');
+    c.textAlign='right';c.fillStyle='#3a1a12';c.font=`900 36px ${NF}`;
+    c.fillText(byId[r].name,x+w-160,cy+12);
+  });
+
+  // pie
+  c.textAlign='center';c.fillStyle='#f4c542';c.font=`700 54px ${XF}`;
+  c.fillText('¡Feliz Navidad!',W/2,H-70);
+  c.fillStyle='#cfe3d6';c.font=`700 22px ${NF}`;c.fillText('Quiniela navideña · ¿quién le regala a quién?',W/2,H-30);
+  return cv;
+}
+
+let lastBlob=null, lastUrl=null;
+const fname = () => `quiniela-${me}.png`;
+async function exportImg(){
+  const btns=[$('#exp'),$('#exp2')]; btns.forEach(b=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent='Envolviendo…'});
+  try{
+    const cv=await makeImage();
+    lastBlob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl=URL.createObjectURL(lastBlob);
+    $('#out').src=lastUrl;
+    $('#dlg').showModal();
+    await download();
+  }catch(err){ console.error(err); toast('No se pudo generar la imagen'); }
+  finally{ btns.forEach(b=>{b.textContent=b.dataset.t}); render(); }
+}
+async function download(){
+  if(!lastBlob) return;
+  try{
+    const dl = window.claude && await window.claude.use('downloads');
+    if(dl){ await dl.save({filename:fname(),data:lastBlob}); toast('¡Imagen guardada!'); return; }
+  }catch(e){ console.warn(e); }
+  try{
+    const a=document.createElement('a'); a.href=lastUrl; a.download=fname(); document.body.append(a); a.click(); a.remove();
+  }catch(e){}
+}
+$('#exp').addEventListener('click',exportImg);
+$('#exp2').addEventListener('click',exportImg);
+$('#save').addEventListener('click',download);
+$('#close').addEventListener('click',()=>$('#dlg').close());
+
+/* ---------- Nieve ---------- */
+const sc=$('#snow'), sx=sc.getContext('2d'); let flakes=[];
+function size(){sc.width=innerWidth;sc.height=innerHeight;flakes=Array.from({length:Math.min(110,innerWidth/10)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:1+Math.random()*3,s:.4+Math.random()*1.1,d:Math.random()*6}))}
+const ro = new ResizeObserver(size); ro.observe(document.body);
+function tick(){
+  sx.clearRect(0,0,sc.width,sc.height); sx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}
+  requestAnimationFrame(tick);
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){size();tick()}
+
+const saved=store.load();
+if(saved.me && byId[saved.me]) choose(saved.me,false);
+}
+</script>
+</body>
+</html>
